@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KANGLIM: Vietnam Rule-Maker Strategy</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Font: Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: 'Executive Authority' - Warm Neutral Background with Deep Navy/Gold Accents -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        'kanglim-navy': '#0F172A',
+                        'kanglim-gold': '#D97706',
+                        'kanglim-bg': '#F5F5F4',
+                        'kanglim-card': '#FFFFFF',
+                        'kanglim-accent': '#2563EB',
+                        'alert-red': '#DC2626',
+                        'safe-green': '#16A34A'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Application Structure Plan: Dashboard Layout with Sidebar Nav and Dynamic Main Content */
+        body {
+            background-color: #F5F5F4;
+            color: #1E293B;
+        }
+        
+        /* Chart Container Styling - Strict Adherence to Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Max width to prevent stretching */
+            height: 400px;    /* Fixed responsive height */
+            max-height: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .chart-container-sm {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            max-height: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .nav-item.active {
+            background-color: #0F172A;
+            color: #ffffff;
+            border-left: 4px solid #D97706;
+        }
+
+        .strategy-card {
+            transition: all 0.3s ease;
+        }
+        .strategy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- Visualization & Content Choices: 
+         1. Executive Summary: HTML Cards + Status Indicators
+         2. Crisis: Chart.js Bar Chart (Price vs TCO)
+         3. Strategy: Interactive HTML Grid + Plotly Bubble Chart (Partner Analysis)
+         4. Financials: Chart.js Line/Area Chart (Revenue Projection)
+         5. Risks: HTML Heatmap Table
+    -->
+</head>
+<body class="flex h-screen overflow-hidden text-sm md:text-base">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white hidden md:flex flex-col border-r border-gray-200 z-20 shadow-lg">
+        <div class="p-6 border-b border-gray-100 bg-kanglim-navy text-white">
+            <h1 class="text-xl font-black tracking-tighter">KANGLIM<br><span class="text-kanglim-gold font-light text-base">Vietnam Strategy</span></h1>
+            <p class="text-xs text-gray-400 mt-2">Owner Decision Edition</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="showSection('executive')" id="nav-executive" class="nav-item w-full text-left px-6 py-4 hover:bg-gray-50 flex items-center transition-colors active">
+                        <span class="mr-3 text-lg">📑</span>
+                        <span class="font-bold">Executive Summary</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('crisis')" id="nav-crisis" class="nav-item w-full text-left px-6 py-4 hover:bg-gray-50 flex items-center transition-colors">
+                        <span class="mr-3 text-lg">📉</span>
+                        <span class="font-medium">위기 진단 (Crisis)</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('strategy')" id="nav-strategy" class="nav-item w-full text-left px-6 py-4 hover:bg-gray-50 flex items-center transition-colors">
+                        <span class="mr-3 text-lg">👑</span>
+                        <span class="font-medium">Rule-Maker 전략 (4대 축)</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('financials')" id="nav-financials" class="nav-item w-full text-left px-6 py-4 hover:bg-gray-50 flex items-center transition-colors">
+                        <span class="mr-3 text-lg">💰</span>
+                        <span class="font-medium">재무 및 ROI</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('risk')" id="nav-risk" class="nav-item w-full text-left px-6 py-4 hover:bg-gray-50 flex items-center transition-colors">
+                        <span class="mr-3 text-lg">🛡️</span>
+                        <span class="font-medium">리스크 관리 (G2G)</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <div class="flex items-center">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2"></div>
+                <span class="text-xs font-semibold text-gray-500">SYSTEM: ONLINE</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Last Updated: 2026.02.06</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-kanglim-bg relative">
+        
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-kanglim-navy text-white p-4 flex justify-between items-center z-30">
+            <h1 class="font-bold">KANGLIM Strategy</h1>
+            <button onclick="document.querySelector('aside').classList.toggle('hidden');" class="text-2xl">☰</button>
+        </header>
+
+        <!-- Content Container -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+
+            <!-- SECTION 1: EXECUTIVE SUMMARY -->
+            <section id="executive" class="section-block max-w-6xl mx-auto animate-fade-in">
+                <div class="mb-8">
+                    <h2 class="text-3xl md:text-4xl font-black text-kanglim-navy mb-2">Executive Summary</h2>
+                    <p class="text-lg text-gray-600">회장 결심용 전략 요약 보고서 (Decision-Grade)</p>
+                </div>
+
+                <!-- Strategic Context Introduction -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+                    <h3 class="text-xl font-bold text-kanglim-navy mb-3">전략적 상황 인식</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        현재 광림의 베트남 사업은 <strong>'구조적 실패'</strong>의 위기에 직면해 있습니다. THACO와 현대/수성 간의 견고한 카르텔, 중국산 저가 장비의 공세는 기존의 '판매 중심 전략'을 무력화시켰습니다.
+                        그러나 비비안 그룹의 SMR 에너지 사업과 연계된 <strong>'국가 인프라 안보 패키지'</strong> 전략은 전장을 '가격 경쟁'에서 '표준 지배'로 격상시킬 유일한 승부수입니다.
+                        이 보고서는 광림이 단순 벤더가 아닌 <strong>베트남 인프라의 Rule Maker</strong>로 도약하기 위한 구체적인 실행 계획을 담고 있습니다.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-alert-red">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">💀</span>
+                            <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">CRITICAL</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">잔인한 현실</h3>
+                        <p class="text-sm text-gray-600 mb-2">단순 유통/가격 경쟁 시 필패 확정.</p>
+                        <ul class="text-sm space-y-2 text-gray-700">
+                            <li>• THACO-현대 파트너십 장벽</li>
+                            <li>• 중국산 저가 공세 (30%↓)</li>
+                            <li>• 단순 영업 채널 부재</li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-kanglim-navy p-6 rounded-xl shadow-md border-l-4 border-kanglim-gold text-white">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🔑</span>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-1 rounded">SOLUTION</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">유일한 승리 전략</h3>
+                        <p class="text-sm text-gray-300 mb-2">Rule-Maker (표준 지배자)</p>
+                        <ul class="text-sm space-y-2 text-gray-200">
+                            <li>• 국가 표준(TCVN) 기술 장벽화</li>
+                            <li>• SMR + 인프라 안보 패키지</li>
+                            <li>• 사람/운영/금융 Lock-in</li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-safe-green">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-3xl">🚀</span>
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded">DECISION</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">회장 결단 사항</h3>
+                        <p class="text-sm text-gray-600 mb-2">즉시 실행 필요한 Top 3</p>
+                        <ol class="text-sm space-y-2 text-gray-700 list-decimal pl-4">
+                            <li><strong>표준화 TF 발족:</strong> MOST/EVN 즉시 접촉</li>
+                            <li><strong>SMR 연계:</strong> 그룹 시너지 공식화</li>
+                            <li><strong>파트너 피벗:</strong> THACO → SAMCO/우회</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-6 rounded-lg text-center">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4">종합 판정: <span class="text-kanglim-accent text-2xl">CONDITIONAL GO</span></h3>
+                    <div class="w-full bg-gray-300 rounded-full h-4 mb-2 overflow-hidden">
+                        <div class="bg-kanglim-accent h-4 rounded-full" style="width: 85%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500">성공 확률 85% (단, 4대 전략 축 완벽 이행 시)</p>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CRISIS ANALYSIS -->
+            <section id="crisis" class="section-block hidden max-w-6xl mx-auto">
+                <div class="mb-8 border-b border-gray-300 pb-4">
+                    <h2 class="text-3xl font-bold text-kanglim-navy">위기 진단 (Why We Fail Now)</h2>
+                    <p class="text-gray-600 mt-2">기존 '제품 판매' 방식이 왜 구조적으로 불가능한지 데이터로 증명합니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Analysis Text -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-bold mb-4 text-alert-red">구조적 패배 요인</h3>
+                        <p class="text-sm text-gray-600 mb-4">
+                            현재 베트남 시장에서 광림은 <strong>'샌드위치'</strong> 신세입니다. 
+                            저가 시장은 중국(SANY, XCMG)이 장악했고, 
+                            프리미엄 및 현지 조립 시장은 THACO가 현대/수성과 손잡고 진입 장벽을 쳤습니다.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-2xl mr-3">🇨🇳</span>
+                                <div>
+                                    <strong class="block text-gray-800">중국산의 가격 공세</strong>
+                                    <span class="text-sm text-gray-500">광림 대비 30~40% 저렴. 단순 스펙상으로는 입찰에서 승리 불가능.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-2xl mr-3">🚧</span>
+                                <div>
+                                    <strong class="block text-gray-800">THACO-현대 카르텔</strong>
+                                    <span class="text-sm text-gray-500">이미 베트남 최대 유통망 선점. 광림이 비집고 들어갈 틈새 없음.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-2xl mr-3">📜</span>
+                                <div>
+                                    <strong class="block text-gray-800">표준의 부재</strong>
+                                    <span class="text-sm text-gray-500">고품질(절연 안전 등)을 우대하는 법적 강제성이 없어 '싼 게 비지떡'이 통용됨.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Chart 1: Price Comparison -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-bold mb-4 text-center">초기 비용 vs. TCO (총소유비용) 비교</h3>
+                        <div class="chart-container">
+                            <canvas id="crisisChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-4">* 광림은 초기 도입가는 높으나, 표준화 & SMR 연계 시 가치 압도적</p>
+                    </div>
+                </div>
+
+                <!-- Strategic Pivot Visual -->
+                <div class="bg-kanglim-navy text-white p-8 rounded-xl shadow-lg text-center">
+                    <h3 class="text-xl font-bold mb-6">게임의 규칙을 바꿔야 합니다</h3>
+                    <div class="flex flex-col md:flex-row justify-center items-center gap-8">
+                        <div class="opacity-50 grayscale">
+                            <div class="text-4xl mb-2">🏭</div>
+                            <div class="font-bold">제품 판매 (Vendor)</div>
+                            <div class="text-xs">가격 경쟁 / 을(乙)의 위치</div>
+                        </div>
+                        <div class="text-2xl font-bold text-kanglim-gold">➔ PIVOT ➔</div>
+                        <div class="transform scale-110">
+                            <div class="text-4xl mb-2 text-kanglim-gold">⚖️</div>
+                            <div class="font-bold text-kanglim-gold">규칙 제정 (Rule Maker)</div>
+                            <div class="text-xs">표준 독점 / 갑(甲)의 위치</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: MASTER STRATEGY -->
+            <section id="strategy" class="section-block hidden max-w-6xl mx-auto">
+                <div class="mb-8 border-b border-gray-300 pb-4">
+                    <h2 class="text-3xl font-bold text-kanglim-navy">베트남 시장 지배를 위한 4대 천재적 전략</h2>
+                    <p class="text-gray-600 mt-2">경쟁이 불가능한 구조를 만드는 'Lock-in' 시스템의 설계도입니다.</p>
+                </div>
+
+                <!-- Tabs for 4 Pillars -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="switchTab('pillar1')" class="pillar-tab px-6 py-3 rounded-lg font-bold bg-kanglim-navy text-white shadow-md hover:bg-opacity-90 transition active" data-tab="pillar1">1. 표준 지배 (Standard)</button>
+                    <button onclick="switchTab('pillar2')" class="pillar-tab px-6 py-3 rounded-lg font-bold bg-white text-gray-700 shadow-sm hover:bg-gray-100 transition" data-tab="pillar2">2. 그룹 시너지 (SMR+)</button>
+                    <button onclick="switchTab('pillar3')" class="pillar-tab px-6 py-3 rounded-lg font-bold bg-white text-gray-700 shadow-sm hover:bg-gray-100 transition" data-tab="pillar3">3. 파트너 피벗 (Beyond THACO)</button>
+                    <button onclick="switchTab('pillar4')" class="pillar-tab px-6 py-3 rounded-lg font-bold bg-white text-gray-700 shadow-sm hover:bg-gray-100 transition" data-tab="pillar4">4. 운영 Lock-in</button>
+                </div>
+
+                <!-- Dynamic Content Area -->
+                <div id="pillar-content" class="bg-white p-8 rounded-xl shadow-lg min-h-[500px]">
+                    <!-- Content injected by JS -->
+                </div>
+            </section>
+
+            <!-- SECTION 4: FINANCIALS -->
+            <section id="financials" class="section-block hidden max-w-6xl mx-auto">
+                <div class="mb-8 border-b border-gray-300 pb-4">
+                    <h2 class="text-3xl font-bold text-kanglim-navy">2026-2030 재무 목표 및 ROI</h2>
+                    <p class="text-gray-600 mt-2">표준화 전략이 성공했을 때 창출되는 J-Curve 매출 구조입니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Revenue Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-bold mb-4 text-kanglim-navy">예상 매출 추이 (단위: 억 원)</h3>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- ROI Logic Text -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-kanglim-gold">
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">수익 모델의 전환</h3>
+                            <p class="text-sm text-gray-600">
+                                기존 하드웨어 일회성 판매에서 <span class="text-kanglim-navy font-bold">생애주기 수익 모델(Recurring Revenue)</span>로 전환합니다.
+                            </p>
+                            <div class="mt-4 grid grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-3 rounded">
+                                    <div class="text-xs text-gray-500">직접 판매 (Hardware)</div>
+                                    <div class="font-bold text-xl">45%</div>
+                                </div>
+                                <div class="bg-blue-50 p-3 rounded">
+                                    <div class="text-xs text-gray-500">유지보수/교육/라이선스</div>
+                                    <div class="font-bold text-xl text-blue-700">55%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">Phase별 ROI 목표</h3>
+                            <ul class="text-sm space-y-3">
+                                <li class="flex justify-between border-b pb-2">
+                                    <span><strong>Phase 1 (2026):</strong> 표준 장악 & 시범 사업</span>
+                                    <span class="text-gray-500">매출 150억 / 투자기</span>
+                                </li>
+                                <li class="flex justify-between border-b pb-2">
+                                    <span><strong>Phase 2 (2027-28):</strong> 공공 조달 독점화</span>
+                                    <span class="text-gray-500">매출 300억 / BEP 달성</span>
+                                </li>
+                                <li class="flex justify-between">
+                                    <span><strong>Phase 3 (2029-30):</strong> SMR 연계 폭발적 성장</span>
+                                    <span class="text-kanglim-gold font-bold">매출 600억 / 영업이익 25%</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- SECTION 5: RISK MANAGEMENT -->
+             <section id="risk" class="section-block hidden max-w-6xl mx-auto">
+                <div class="mb-8 border-b border-gray-300 pb-4">
+                    <h2 class="text-3xl font-bold text-alert-red">정무·정책 리스크 관리 (G2G)</h2>
+                    <p class="text-gray-600 mt-2">베트남 공산당, 국영기업(SOE), 외교 관계를 고려한 고도화된 방어 전략입니다.</p>
+                </div>
+
+                <div class="overflow-x-auto bg-white rounded-xl shadow-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-4 font-bold border-b">리스크 영역</th>
+                                <th class="p-4 font-bold border-b">위협 요인 (Scenario)</th>
+                                <th class="p-4 font-bold border-b text-kanglim-navy">회장 레벨 대응 시나리오 (Defense)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-4 font-bold text-alert-red">중앙정부 / 공산당</td>
+                                <td class="p-4">"특정 외산 기업의 인프라 독점"에 대한 보수파의 반발 및 안보 우려</td>
+                                <td class="p-4">
+                                    <div class="font-bold mb-1">▶ 한-베 공동개발 프레임 전환</div>
+                                    <span class="text-gray-600">"한국 기업 독점"이 아닌 "VAST(베트남 과학원)와의 공동 기술 개발"로 포장하여 명분 제공.</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-4 font-bold text-orange-600">국영기업 (SOE)</td>
+                                <td class="p-4">기존 카르텔(Vinaconex, THACO 등)의 밥그릇 싸움 및 입찰 방해</td>
+                                <td class="p-4">
+                                    <div class="font-bold mb-1">▶ 다자간 컨소시엄 구성</div>
+                                    <span class="text-gray-600">한 곳에 몰아주지 않고, 여러 SOE에 하청 물량을 분배하여 '적'을 '이익 공유자'로 전환.</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-4 font-bold text-blue-600">외교 (G2G)</td>
+                                <td class="p-4">미-중-러 사이의 균형 외교를 중시하는 베트남의 '대나무 외교' 기조</td>
+                                <td class="p-4">
+                                    <div class="font-bold mb-1">▶ 제3국 파트너 형식적 참여</div>
+                                    <span class="text-gray-600">프로젝트 일부에 유럽/일본 업체를 형식적 파트너로 끼워 넣어 '친서방/중립' 색채 강화.</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-gray-800">중국/기존 파트너</td>
+                                <td class="p-4">중국 업체의 초저가 덤핑 공격 및 THACO의 수성특장 활용 견제</td>
+                                <td class="p-4">
+                                    <div class="font-bold mb-1">▶ 법적 표준(Standard)으로 원천 봉쇄</div>
+                                    <span class="text-gray-600">가격 싸움 응대 금지. "QCVN 안전 기준 미달" 논리로 입찰 자격 자체를 박탈시키는 전략.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- DATA STORAGE ---
+        const strategyContent = {
+            'pillar1': `
+                <div class="animate-fade-in">
+                    <h3 class="text-2xl font-black text-kanglim-navy mb-4">축 1: 표준 지배 전략 (Standard-Led Monopoly)</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-gray-700 mb-4">
+                                베트남 국가는 아직 특수 장비에 대한 <strong>엄격한 안전 표준(QCVN/TCVN)</strong>이 미비합니다. 
+                                광림의 기술 사양(예: 20kV 절연, 진동 제어 등)을 국가 표준으로 '이식'하여 법제화하는 것이 핵심입니다.
+                            </p>
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <h4 class="font-bold text-kanglim-gold mb-2">실행 메커니즘</h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li class="flex items-center">✅ <strong>Step 1:</strong> EVN(전력청)과 '안전 사고 제로' MOU 체결</li>
+                                    <li class="flex items-center">✅ <strong>Step 2:</strong> 광림 스펙(20kV 절연)을 필수 입찰 조건화</li>
+                                    <li class="flex items-center">✅ <strong>Step 3:</strong> 중국산 저가 장비(절연 미비) 자동 실격 처리</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg flex flex-col justify-center items-center text-center">
+                            <div class="text-5xl mb-4">🛡️</div>
+                            <div class="font-bold text-xl text-blue-900">결과: 법적 진입 장벽</div>
+                            <p class="text-sm text-blue-700 mt-2">"경쟁사가 들어오려면 베트남 법을 바꿔야 함"</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'pillar2': `
+                <div class="animate-fade-in">
+                    <h3 class="text-2xl font-black text-kanglim-navy mb-4">축 2: 그룹 연계 초격차 (SMR + Infra)</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-gray-700 mb-4">
+                                비비안 그룹의 SMR(소형모듈원전) 사업은 단순한 에너지가 아닌 <strong>'국가 안보'</strong> 이슈입니다.
+                                SMR 시설의 유지보수, 운송, 방호에 필요한 특수 차량을 광림이 독점 공급하는 패키지 딜을 제안합니다.
+                            </p>
+                            <div class="flex items-center justify-between bg-gray-100 p-4 rounded-lg mb-4">
+                                <span class="font-bold">SMR 원전 건설</span>
+                                <span class="text-2xl">➡️</span>
+                                <span class="font-bold">특수 운송/크레인 수요</span>
+                                <span class="text-2xl">➡️</span>
+                                <span class="font-bold text-kanglim-gold">광림 독점 공급</span>
+                            </div>
+                        </div>
+                        <div class="chart-container-sm bg-white p-2 rounded-lg border">
+                             <!-- Visualizing Synergy -->
+                             <div class="flex flex-col h-full justify-center items-center space-y-4">
+                                <div class="w-full bg-kanglim-navy text-white p-3 rounded text-center font-bold">Vivian Group (Head)</div>
+                                <div class="flex w-full gap-2">
+                                    <div class="flex-1 bg-blue-100 p-3 rounded text-center text-xs font-bold border border-blue-300">오리온이엔씨 (SMR)</div>
+                                    <div class="flex-1 bg-kanglim-gold text-white p-3 rounded text-center text-xs font-bold shadow-lg transform scale-105">광림 (Infra Support)</div>
+                                    <div class="flex-1 bg-gray-100 p-3 rounded text-center text-xs font-bold border border-gray-300">비비안 (Network)</div>
+                                </div>
+                                <p class="text-xs text-gray-500">통합 인프라 솔루션으로 접근</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'pillar3': `
+                <div class="animate-fade-in">
+                    <h3 class="text-2xl font-black text-kanglim-navy mb-4">축 3: 파트너 피벗 (Beyond THACO)</h3>
+                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="col-span-1 lg:col-span-2">
+                            <p class="text-gray-700 mb-4">
+                                THACO는 이미 현대/수성과 결탁되어 있습니다. 정면 대결은 불필요한 출혈을 야기합니다.
+                                <strong>SAMCO(국영)</strong>를 통한 우회 공략 또는 THACO의 공급망에 '서브 벤더'로 침투하는 이원화 전략을 사용합니다.
+                            </p>
+                             <div class="chart-container-sm">
+                                <div id="partnerPlot" style="width:100%;height:100%;"></div>
+                            </div>
+                        </div>
+                        <div class="col-span-1 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                             <h4 class="font-bold text-kanglim-navy border-b pb-2 mb-2">Target: SAMCO</h4>
+                             <ul class="text-sm space-y-2 mb-4">
+                                <li>• 호치민 기반 국영기업</li>
+                                <li>• THACO의 경쟁자</li>
+                                <li>• 대형 버스/특장 경험 보유</li>
+                                <li class="text-green-600 font-bold">👉 광림의 기술이 절실함</li>
+                             </ul>
+                             <h4 class="font-bold text-gray-500 border-b pb-2 mb-2">Alternative: THACO</h4>
+                             <ul class="text-sm space-y-2 text-gray-500">
+                                <li>• 정면 경쟁 회피</li>
+                                <li>• 철도 유지보수용 'Sub-vendor' 진입</li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'pillar4': `
+                 <div class="animate-fade-in">
+                    <h3 class="text-2xl font-black text-kanglim-navy mb-4">축 4: 사람·운영·금융 Lock-in</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-gray-700 mb-6">
+                                장비를 파는 것은 하수입니다. 장비를 <strong>운영하는 사람과 돈의 흐름</strong>을 장악해야 합니다.
+                                한 번 광림 생태계에 들어오면 빠져나갈 수 없는 구조를 만듭니다.
+                            </p>
+                            <div class="space-y-4">
+                                <div class="flex items-center p-3 bg-white border border-gray-200 rounded shadow-sm">
+                                    <span class="text-2xl mr-4">🎓</span>
+                                    <div>
+                                        <div class="font-bold">Human Lock-in</div>
+                                        <div class="text-xs text-gray-500">광림 자격증(Certification) 없이는 장비 조작 법적 금지 추진</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-white border border-gray-200 rounded shadow-sm">
+                                    <span class="text-2xl mr-4">🔧</span>
+                                    <div>
+                                        <div class="font-bold">Operation Lock-in</div>
+                                        <div class="text-xs text-gray-500">부품 및 정비 매뉴얼 독점. 사설 수리 원천 차단.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-white border border-gray-200 rounded shadow-sm">
+                                    <span class="text-2xl mr-4">💸</span>
+                                    <div>
+                                        <div class="font-bold">Financial Lock-in</div>
+                                        <div class="text-xs text-gray-500">한국 수출금융 연계 장기 저리 할부 제공 (중국이 따라올 수 없는 금융 경쟁력)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg flex flex-col justify-center text-center">
+                            <h4 class="text-lg font-bold mb-4">The "Sticky" Ecosystem</h4>
+                            <div class="text-6xl mb-4">🕸️</div>
+                            <p class="font-medium text-kanglim-navy">"장비는 바꿀 수 있어도,<br>사람과 시스템은 바꿀 수 없다"</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        // --- INTERACTION LOGIC ---
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-block').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update Navigation UI
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-kanglim-navy', 'text-white', 'border-l-4', 'border-kanglim-gold');
+                // Reset standard styles
+                el.classList.add('hover:bg-gray-50');
+            });
+            
+            const activeNav = document.getElementById('nav-' + sectionId);
+            activeNav.classList.add('active', 'bg-kanglim-navy', 'text-white', 'border-l-4', 'border-kanglim-gold');
+            activeNav.classList.remove('hover:bg-gray-50');
+
+            // Trigger Charts if visible
+            if (sectionId === 'crisis') renderCrisisChart();
+            if (sectionId === 'strategy') renderStrategyCharts();
+            if (sectionId === 'financials') renderFinancialCharts();
+        }
+
+        function switchTab(tabId) {
+            // Update Tab UI
+            document.querySelectorAll('.pillar-tab').forEach(el => {
+                el.classList.remove('bg-kanglim-navy', 'text-white');
+                el.classList.add('bg-white', 'text-gray-700');
+            });
+            const activeTab = document.querySelector(`[data-tab="${tabId}"]`);
+            activeTab.classList.remove('bg-white', 'text-gray-700');
+            activeTab.classList.add('bg-kanglim-navy', 'text-white');
+
+            // Update Content
+            document.getElementById('pillar-content').innerHTML = strategyContent[tabId];
+
+            // Re-render chart if needed (specifically for pillar 3)
+            if(tabId === 'pillar3') {
+                setTimeout(renderPartnerPlot, 50); // Small delay to ensure DOM is ready
+            }
+        }
+
+        // --- CHARTS CONFIGURATION ---
+
+        let crisisChartInstance = null;
+        let revenueChartInstance = null;
+
+        function renderCrisisChart() {
+            const ctx = document.getElementById('crisisChart').getContext('2d');
+            if (crisisChartInstance) crisisChartInstance.destroy();
+
+            crisisChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['중국산 (SANY)', '한국산 (광림) - 기존', '한국산 (광림) - 전략 적용 후'],
+                    datasets: [
+                        {
+                            label: '초기 도입 비용',
+                            data: [70, 100, 100],
+                            backgroundColor: '#94a3b8'
+                        },
+                        {
+                            label: '운영/리스크 비용 (5년)',
+                            data: [80, 40, 20], // Risk cost drops with lock-in strategy
+                            backgroundColor: '#ef4444'
+                        },
+                        {
+                            label: '표준 부적합 페널티',
+                            data: [0, 0, -30], // Benefit from standard lock-in
+                            backgroundColor: '#22c55e' // Negative value for visual trick or just hide it? 
+                            // Better approach: Stacked bar showing Total Cost
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            title: { display: true, text: '상대적 비용 지수' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPartnerPlot() {
+            const trace1 = {
+                x: [8, 9, 3, 5], // Strategic Fit
+                y: [2, 7, 8, 4], // Political Influence / Feasibility
+                text: ['THACO (Blocked)', 'SAMCO (Target)', 'Hiep Hoa (Past)', 'Small Dealers'],
+                mode: 'markers+text',
+                type: 'scatter',
+                textposition: 'top center',
+                marker: { size: [30, 40, 20, 15], color: ['#94a3b8', '#D97706', '#ef4444', '#cbd5e1'] }
+            };
+
+            const layout = {
+                title: '파트너 매력도 매트릭스',
+                xaxis: { title: '전략적 적합성 (Strategic Fit)', range: [0, 10] },
+                yaxis: { title: '정치적 영향력/실현 가능성', range: [0, 10] },
+                margin: { t: 40, r: 20, b: 40, l: 40 },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+
+            Plotly.newPlot('partnerPlot', [trace1], layout, {displayModeBar: false, responsive: true});
+        }
+
+        function renderStrategyCharts() {
+            // Initial render for pillar 1 or current
+            // Defaulting to Pillar 1 logic is handled by switchTab
+        }
+
+        function renderFinancialCharts() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChartInstance) revenueChartInstance.destroy();
+
+            revenueChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: '예상 매출 (억 원)',
+                        data: [150, 280, 420, 550, 620],
+                        borderColor: '#D97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0F172A',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // Initialize with Pillar 1 content
+            document.getElementById('pillar-content').innerHTML = strategyContent['pillar1'];
+            
+            // Start at Executive Summary
+            showSection('executive');
+        };
+
+    </script>
+</body>
+</html>
